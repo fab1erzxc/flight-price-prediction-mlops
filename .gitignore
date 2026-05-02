@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+*.whl
+
+# Environment
+.conda/
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Data files (NEVER commit raw data)
+data/
+*.csv
+*.csv.dvc
+!*.dvc
+!data/.gitkeep
+
+# Environment variables
+.env
+.env.local
+
+# DVC (track .dvc dir, ignore cache)
+.dvc/cache/
+
+# MLflow
+mlruns/
+.mlflow/
+
+# Docker
+*.log
+.dockerenv
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints
+
+# Reports (figures are tracked, but not temp files)
+reports/figures/*.png
+reports/figures/*.jpg
+reports/figures/*.pdf
