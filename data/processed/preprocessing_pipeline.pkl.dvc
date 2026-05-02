@@ -1,0 +1,5 @@
+outs:
+- md5: 7a5ecd037d75fd5c39181dd4e6a81096
+  size: 5194
+  hash: md5
+  path: preprocessing_pipeline.pkl
