@@ -1,0 +1,75 @@
+# =============================================================================
+# .dockerignore - Exclude unnecessary files from Docker build context
+#
+# This file ensures only essential files are copied into the Docker image,
+# keeping the image size small and build times fast.
+#
+# Author: Autonomous MLOps Agent
+# Phase: 7.1 - Containerization
+# =============================================================================
+
+# ---- Version Control ----
+.git
+.gitignore
+.dvc
+
+# ---- Data Files (large, tracked by DVC) ----
+data/raw/
+*.csv
+*.dvc
+!data/processed/
+
+# ---- Python Cache ----
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info
+*.egg
+
+# ---- Environment & Config ----
+.env
+.conda
+.condaenv
+*.condarc
+
+# ---- MLflow Artifacts ----
+mlruns/
+mlflow_logs/
+
+# ---- Documentation & Reports ----
+*.md
+reports/
+docs/
+
+# ---- IDE & Editor Files ----
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ---- OS Files ----
+.DS_Store
+Thumbs.db
+
+# ---- Docker Files (avoid recursive inclusion) ----
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# ---- Conda ----
+environment.yml
+environment.lock.yml
+
+# ---- Test & CI/CD ----
+.tox
+.github
+.coverage
+htmlcov/
+
+# ---- Temporary Files ----
+tmp/
+temp/
+*.tmp

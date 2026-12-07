@@ -21,12 +21,19 @@ env/
 *.swp
 *.swo
 
-# Data files (NEVER commit raw data)
-data/
-*.csv
-*.csv.dvc
+# Data files - ignore raw CSV data but allow .dvc files and scripts
+flights.csv
+data/raw/*.csv
+data/processed/*.csv
+!data/raw/*.dvc
+!data/raw/*.dvc.lock
+!data/processed/*.dvc
+!data/processed/*.dvc.lock
+
+# Model and serialized artifacts (track via .dvc files)
+*.pkl
 !*.dvc
-!data/.gitkeep
+!*.dvc.lock
 
 # Environment variables
 .env

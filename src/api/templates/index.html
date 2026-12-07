@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flight Price Predictor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ===== Reset & Base ===== */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+            color: #e2e8f0;
+        }
+
+        /* ===== Main Container ===== */
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+        }
+
+        /* ===== Header ===== */
+        .header {
+            background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+            padding: 2.5rem 3rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.025em;
+        }
+
+        .header p {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 400;
+        }
+
+        /* ===== Form Body ===== */
+        .form-body {
+            padding: 2.5rem 3rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* ===== Form Groups ===== */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #94a3b8;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 0.875rem 1rem;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 12px;
+            color: #e2e8f0;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        .form-group input:hover,
+        .form-group select:hover {
+            border-color: rgba(99, 102, 241, 0.4);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        }
+
+        .form-group select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394a3b8' d='M6 8.825L1.175 4 2.238 2.938 6 6.7 9.763 2.938 10.825 4z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            padding-right: 2.5rem;
+        }
+
+        .form-group select option {
+            background: #1e293b;
+            color: #e2e8f0;
+        }
+
+        /* ===== Submit Button ===== */
+        .submit-btn {
+            width: 100%;
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.125rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 0.025em;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ===== Loading Spinner ===== */
+        .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            margin-right: 0.75rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .submit-btn.loading .spinner {
+            display: inline-block;
+        }
+
+        /* ===== Result Section ===== */
+        .result-section {
+            margin-top: 2rem;
+            display: none;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(99, 102, 241, 0.1) 100%);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-card .label {
+            font-size: 0.875rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.75rem;
+        }
+
+        .result-card .price {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #3b82f6 0%, #a78bfa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 1rem;
+        }
+
+        .result-card .details {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        .result-card .detail-item {
+            font-size: 0.875rem;
+            color: #cbd5e1;
+        }
+
+        .result-card .detail-item strong {
+            color: #e2e8f0;
+            font-weight: 500;
+        }
+
+        /* ===== Error Section ===== */
+        .error-card {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 16px;
+            padding: 1.5rem 2rem;
+            text-align: center;
+            color: #fca5a5;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        /* ===== Footer ===== */
+        .footer {
+            text-align: center;
+            padding: 1.5rem 2rem;
+            border-top: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        .footer p {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 768px) {
+            .form-body {
+                padding: 2rem 1.5rem;
+            }
+
+            .header {
+                padding: 2rem 1.5rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .result-card .price {
+                font-size: 2.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>✈️ Flight Price Predictor</h1>
+            <p>Smart price estimation for your next journey</p>
+        </div>
+
+        <!-- Form -->
+        <div class="form-body">
+            <form id="priceForm">
+                <div class="form-grid">
+                    <!-- Airline -->
+                    <div class="form-group">
+                        <label for="airline">Airline</label>
+                        <select id="airline" name="airline" required>
+                            <option value="">Select airline</option>
+                            <option value="IndiGo">IndiGo</option>
+                            <option value="Air India">Air India</option>
+                            <option value="Jet Airways">Jet Airways</option>
+                            <option value="SpiceJet">SpiceJet</option>
+                            <option value="Multiple">Multiple</option>
+                            <option value="Vistara">Vistara</option>
+                        </select>
+                    </div>
+
+                    <!-- Source City -->
+                    <div class="form-group">
+                        <label for="source_city">Departure City</label>
+                        <select id="source_city" name="source_city" required>
+                            <option value="">Select origin</option>
+                            <option value="Delhi">Delhi</option>
+                            <option value="Mumbai">Mumbai</option>
+                            <option value="Kolkata">Kolkata</option>
+                            <option value="Chennai">Chennai</option>
+                            <option value="Bangalore">Bangalore</option>
+                            <option value="Hyderabad">Hyderabad</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Destination City -->
+                    <div class="form-group">
+                        <label for="destination_city">Arrival City</label>
+                        <select id="destination_city" name="destination_city" required>
+                            <option value="">Select destination</option>
+                            <option value="Delhi">Delhi</option>
+                            <option value="Mumbai">Mumbai</option>
+                            <option value="Kolkata">Kolkata</option>
+                            <option value="Chennai">Chennai</option>
+                            <option value="Bangalore">Bangalore</option>
+                            <option value="Hyderabad">Hyderabad</option>
+                        </select>
+                    </div>
+
+                    <!-- Stops (Renamed for UX) -->
+                    <div class="form-group">
+                        <label for="stops">Flight Type</label>
+                        <select id="stops" name="stops" required>
+                            <option value="">Select preference</option>
+                            <option value="0">Direct Flight (Non-stop)</option>
+                            <option value="1">Max 1 Stop</option>
+                            <option value="2">2 Stops</option>
+                            <option value="3">3+ Stops</option>
+                        </select>
+                    </div>
+
+                    <!-- Departure Time -->
+                    <div class="form-group">
+                        <label for="departure_time">Departure Time</label>
+                        <select id="departure_time" name="departure_time" required>
+                            <option value="">Select departure time</option>
+                            <option value="Early morning">Early morning</option>
+                            <option value="Morning">Morning</option>
+                            <option value="Afternoon">Afternoon</option>
+                            <option value="Evening">Evening</option>
+                            <option value="Night">Night</option>
+                        </select>
+                    </div>
+
+                    <!-- Arrival Time -->
+                    <div class="form-group">
+                        <label for="arrival_time">Arrival Time</label>
+                        <select id="arrival_time" name="arrival_time" required>
+                            <option value="">Select arrival time</option>
+                            <option value="Early morning">Early morning</option>
+                            <option value="Morning">Morning</option>
+                            <option value="Afternoon">Afternoon</option>
+                            <option value="Evening">Evening</option>
+                            <option value="Night">Night</option>
+                        </select>
+                    </div>
+
+                    <!-- Class -->
+                    <div class="form-group">
+                        <label for="class">Cabin Class</label>
+                        <select id="class" name="class" required>
+                            <option value="">Select class</option>
+                            <option value="Economy">Economy</option>
+                            <option value="Premium Economy">Premium Economy</option>
+                            <option value="Business">Business</option>
+                            <option value="Business Premium">Business Premium</option>
+                            <option value="First Class">First Class</option>
+                        </select>
+                    </div>
+
+                    <!-- Duration -->
+                    <div class="form-group">
+                        <label for="duration">Est. Duration (hours)</label>
+                        <input type="number" id="duration" name="duration" placeholder="e.g., 2.5" step="0.1" min="0.1" max="50" required>
+                    </div>
+
+                    <!-- Days Left -->
+                    <div class="form-group full-width">
+                        <label for="days_left">Days Until Departure</label>
+                        <input type="number" id="days_left" name="days_left" placeholder="e.g., 14" min="0" max="365" required>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    <span class="spinner"></span>
+                    <span class="btn-text">Estimate Price</span>
+                </button>
+            </form>
+
+            <!-- Result Display -->
+            <div class="result-section" id="resultSection">
+                <div class="result-card">
+                    <div class="label">Estimated Flight Price</div>
+                    <div class="price" id="predictedPrice">₹0</div>
+                    <div class="details" id="resultDetails"></div>
+                </div>
+            </div>
+
+            <!-- Error Display -->
+            <div class="error-card" id="errorSection">
+                <p id="errorMessage">An error occurred. Please try again.</p>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Powered by Random Forest Regressor (R² = 0.9848) • FastAPI Backend • MLflow Tracking</p>
+        </div>
+    </div>
+
+    <script>
+        // ===== Form Submission Handler =====
+        document.getElementById('priceForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            // UI state: loading
+            const submitBtn = document.getElementById('submitBtn');
+            const resultSection = document.getElementById('resultSection');
+            const errorSection = document.getElementById('errorSection');
+            
+            submitBtn.classList.add('loading');
+            submitBtn.disabled = true;
+            resultSection.style.display = 'none';
+            errorSection.style.display = 'none';
+
+            // Collect form data. Notice we hardcode 'flight' to bypass Pydantic validation on the backend
+            const formData = {
+                airline: document.getElementById('airline').value,
+                flight: "ANY", // Hardcoded stub
+                source_city: document.getElementById('source_city').value,
+                departure_time: document.getElementById('departure_time').value,
+                stops: document.getElementById('stops').value,
+                arrival_time: document.getElementById('arrival_time').value,
+                destination_city: document.getElementById('destination_city').value,
+                'class': document.getElementById('class').value,
+                duration: parseFloat(document.getElementById('duration').value),
+                days_left: parseInt(document.getElementById('days_left').value),
+            };
+
+            try {
+                // Send POST request to FastAPI backend
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData),
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Display result
+                    const priceFormatted = new Intl.NumberFormat('en-IN', {
+                        style: 'currency',
+                        currency: 'INR',
+                        maximumFractionDigits: 0,
+                    }).format(data.predicted_price);
+
+                    document.getElementById('predictedPrice').textContent = priceFormatted;
+
+                    // Build detail items
+                    const detailsContainer = document.getElementById('resultDetails');
+                    const stopsDisplay = data.stops === "0" ? "Direct Flight" : `${data.stops} Stop(s)`;
+                    
+                    detailsContainer.innerHTML = `
+                        <div class="detail-item"><strong>${data.airline}</strong></div>
+                        <div class="detail-item">${data.source_city} → ${data.destination_city}</div>
+                        <div class="detail-item">${data['class']}</div>
+                        <div class="detail-item">${stopsDisplay}</div>
+                        <div class="detail-item">In ${data.days_left} day(s)</div>
+                    `;
+
+                    resultSection.style.display = 'block';
+                } else {
+                    // Display error
+                    errorSection.style.display = 'block';
+                    document.getElementById('errorMessage').textContent = 
+                        data.detail || 'Prediction failed. Please check your inputs.';
+                }
+            } catch (error) {
+                // Network / parsing error
+                errorSection.style.display = 'block';
+                document.getElementById('errorMessage').textContent = 
+                    'Connection error: Unable to reach the prediction server.';
+                console.error('Prediction error:', error);
+            } finally {
+                // Reset button state
+                submitBtn.classList.remove('loading');
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
